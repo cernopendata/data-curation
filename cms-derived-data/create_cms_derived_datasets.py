@@ -31,8 +31,8 @@ def get_number_events(file_path, data_type):
 
 def get_parent_recid(parent_title):
     """Return parent dataset recid."""
-    cmd = f"cernopendata-client get-metadata --title={parent_title} --output-value recid"
-    recid = subprocess.getoutput(cmd)
+    cmd = ["cernopendata-client", "get-metadata", f"--title={parent_title}", "--output-value", "recid"]
+    recid = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False).stdout.rstrip("\n")
     return recid
 
 
@@ -43,22 +43,20 @@ def get_file_size(file_path):
 
 def get_collision_information(parent_title):
     """Return collision information."""
-    cmd = f"cernopendata-client get-metadata --title={parent_title} --output-value collision_information"
-    collision_information = subprocess.getoutput(cmd)
+    cmd = ["cernopendata-client", "get-metadata", f"--title={parent_title}", "--output-value", "collision_information"]
+    collision_information = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False).stdout.rstrip("\n")
     return collision_information
 
 def get_date_created(parent_title):
     """Return the data-taking year (date_created)."""
-    cmd = f"cernopendata-client get-metadata --title={parent_title} --output-value date_created"
-    date_created = subprocess.getoutput(cmd)
+    cmd = ["cernopendata-client", "get-metadata", f"--title={parent_title}", "--output-value", "date_created"]
+    date_created = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False).stdout.rstrip("\n")
     return date_created
         
 def get_files(dataset_location):
     "Return file list with information about name, size, location for the given dataset and volume."
     files = []
-    output = subprocess.check_output(
-        "eos find --size --checksum " + dataset_location, shell=True
-    )
+    output = subprocess.check_output(["eos", "find", "--size", "--checksum", dataset_location])
     for line in output.decode().split('\n'):
         if line and line != "file-indexes":
             match = re.match(r"^path=(.*) size=(.*) checksum=(.*)$", line)
@@ -89,15 +87,14 @@ def get_dataset_semantics_doc(dataset_name, sample_file_path, data_type, recid):
     script = "documentation.py" # for NanoAODRun1 
     if data_type == "PFNano":
         script = "inspectNanoFile.py"
-
     html_doc_path = f"{output_dir}/{dataset_name}_doc.html"
-    cmd = f"python3 external-scripts/{script} --doc {html_doc_path} {sample_file_path}"
-    output = subprocess.getoutput(cmd)
+    cmd = ["python3", f"external-scripts/{script}", "--doc", html_doc_path, sample_file_path]
+    output = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False).stdout.rstrip("\n")
     html_eos_path = f"{dataset_semantics_path}/{dataset_name}_doc.html"
 
     json_doc_path = f"{output_dir}/{dataset_name}_doc.json"
-    cmd = f"python3 external-scripts/{script} --json {json_doc_path} {sample_file_path}"
-    output = subprocess.getoutput(cmd)
+    cmd = ["python3", f"external-scripts/{script}", "--json", json_doc_path, sample_file_path]
+    output = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False).stdout.rstrip("\n")
     json_eos_path = f"{dataset_semantics_path}/{dataset_name}_doc.json"
 
     return {"url": html_eos_path, "json": json_eos_path}
